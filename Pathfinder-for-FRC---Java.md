@@ -32,4 +32,58 @@ SwerveModifier modifier = new SwerveModifier(trajectory).modify(0.5, 0.5, Swerve
 ```
 
 More about this can be seen in the Pathfinder-Java README.
+
+## Following a Trajectory
+To get your robot to follow a trajectory, you can use the `EncoderFollower` object. As the name suggests, this will use encoders as feedback to guide your robot along the trajectory. It is important that your time step passed into your Trajectory Configuration is the same as the time difference between control loop iterations, otherwise you may find your path tracking inaccurately.
+
+### Tank Drive
+Create 2 `EncoderFollower` objects, one for the left and one for the right.
+```java
+EncoderFollower left = new EncoderFollower(modifier.getLeftTrajectory());
+EncoderFollower right = new EncoderFollower(modifier.getRightTrajectory());
 ```
+**When you're ready to start following:**
+Setup your encoder details:
+```java
+// Encoder Position is the current, cumulative position of your encoder. If you're using an SRX, this will be the
+// 'getEncPosition' function.
+// 1000 is the amount of encoder ticks per full revolution
+// Wheel Diameter is the diameter of your wheels (or pulley for a track system) in meters
+left.configureEncoder(encoder_position, 1000, wheel_diameter);
+```
+
+Set your PID/VA variables:
+```java
+// The first argument is the proportional gain. Usually this will be quite high
+// The second argument is the integral gain. This is unused for motion profiling
+// The third argument is the derivative gain. Tweak this if you are unhappy with the tracking of the trajectory
+// The fourth argument is the velocity ratio. This is 1 over the maximum velocity you provided in the 
+//      trajectory configuration (it translates m/s to a -1 to 1 scale that your motors can read)
+// The fifth argument is your acceleration gain. Tweak this if you want to get to a higher or lower speed quicker
+left.configurePIDVA(1.0, 0.0, 0.0, 1 / max_velocity, 0);
+```
+
+Inside your control loop, you can add the following code to calculate the desired output of your motors:
+```java
+double output = left.calculate(encoder_position);
+```
+
+Now, keep in mind this doesn't account for heading of your robot, meaning it won't track a curved path. To adjust for this, you can use your Gyroscope and the desired heading of the robot to create a simple, proportional gain that will turn your tracks. A full example, including the calculations for each side of the drive train is given below.
+
+```java
+double l = left.calculate(encoder_position_left);
+double r = right.calculate(encoder_position_right);
+
+double gyro_heading = ... your gyro code here ...    // Assuming the gyro is giving a value in degrees
+double desired_heading = Pathfinder.r2d(left.getHeading());  // Should also be in degrees
+
+double angleDifference = Pathfinder.boundHalfDegrees(desired_heading - gyro_heading);
+double turn = 0.8 * (-1.0/80.0) * angleDifference;
+
+setLeftMotors(l + turn);
+setRightMotors(r - turn);
+```
+
+The `Pathfinder.boundHalfDegrees()` function simply binds a degrees angle to `-180..180`, making sure we don't end up with an absurdly large `turn` value
+
+Note that for the desired heading of the robot, we're only using the left follower as a comparison. This is because both the left and right sides of a tank drive are parallel, and therefore always face in the same direction.
