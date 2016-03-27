@@ -87,3 +87,48 @@ setRightMotors(r - turn);
 The `Pathfinder.boundHalfDegrees()` function simply binds a degrees angle to `-180..180`, making sure we don't end up with an absurdly large `turn` value
 
 Note that for the desired heading of the robot, we're only using the left follower as a comparison. This is because both the left and right sides of a tank drive are parallel, and therefore always face in the same direction.
+
+### Swerve Drive
+Swerve Drive following is very similar to Tank Drive, except each wheel can have a different trajectory and heading. To make things simple, I will be showing how to do it for a single wheel. For all 4 wheels, just do the exact same thing 4 times.
+
+Create an EncoderFollower object for your wheel:
+```java
+EncoderFollower flFollower = new EncoderFollower(modifier.getFrontLeftTrajectory());   // Front Left wheel
+```
+
+**When you're ready to start following:**
+Setup your encoder details:
+```java
+// Encoder Position is the current, cumulative position of your encoder. If you're using an SRX, this will be the
+// 'getEncPosition' function.
+// 1000 is the amount of encoder ticks per full revolution
+// Wheel Diameter is the diameter of your wheel in meters
+flFollower.configureEncoder(fl_encoder_position, 1000, wheel_diameter);
+```
+
+Set your PID/VA variables:
+```java
+// The first argument is the proportional gain. Usually this will be quite high
+// The second argument is the integral gain. This is unused for motion profiling
+// The third argument is the derivative gain. Tweak this if you are unhappy with the tracking of the trajectory
+// The fourth argument is the velocity ratio. This is 1 over the maximum velocity you provided in the 
+//      trajectory configuration (it translates m/s to a -1 to 1 scale that your motors can read)
+// The fifth argument is your acceleration gain. Tweak this if you want to get to a higher or lower speed quicker
+flFollower.configurePIDVA(1.0, 0.0, 0.0, 1 / max_velocity, 0);
+```
+
+Inside your control loop, you can add the following code to calculate the desired output of your motor:
+```java
+double output = flFollower.calculate(fl_encoder_position);
+```
+
+The above `calculate` call won't account for the heading of your wheel. If you run this as is, you will be permanently going in a straight line. To fix this, we need to know the heading of your swerve wheel. For most teams, this will be done with an encoder. Some example code for dealing with heading is given below:
+```java
+double output = flFollower.calculate(fl_encoder_position);
+double desiredHeading = Pathfinder.boundHalfDegrees(Pathfinder.r2d(flFollower.getHeading()));    // Bound to -180..180 degrees
+
+frontLeftWheel.setDirection(desiredHeading);
+frontLeftWheel.setSpeed(output);
+```
+
+The `setDirection` implementation is up to you. Usually, for a swerve drive, this will be some kind of PID control loop. 
