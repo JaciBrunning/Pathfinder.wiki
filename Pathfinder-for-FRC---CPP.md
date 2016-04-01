@@ -57,10 +57,10 @@ pathfinder_prepare(points, POINT_LENGTH, FIT_HERMITE_CUBIC, PATHFINDER_SAMPLES_H
 int length = candidate.length;
 
 // Array of Segments (the trajectory points) to store the trajectory in
-Segment trajectory[length];
+Segment *trajectory = malloc(length * sizeof(Segment));
 
 // Generate the trajectory
-pathfinder_generate(&candidate, seg);
+pathfinder_generate(&candidate, trajectory);
 ```
 
 Thankfully, you only have to do that once per generation. It's recommended to put this inside of it's own function if you plan on generating multiple profiles.
@@ -80,11 +80,10 @@ pathfinder_modify_tank(trajectory, length, leftTrajectory, rightTrajectory, whee
 
 ```cpp
 // Output Trajectories
-Segment frontLeft[length];
-Segment frontRight[length];
-Segment backLeft[length];
-Segment backRight[length];
-
+Segment *frontLeft = malloc(length * sizeof(Segment));
+Segment *frontRight = malloc(length * sizeof(Segment));
+Segment *backLeft = malloc(length * sizeof(Segment));
+Segment *backRight = malloc(length * sizeof(Segment));
 // The distance between the left and right sides of the wheelbase is 0.6m
 double wheelbase_width = 0.6;
 
@@ -179,3 +178,6 @@ frontLeftWheel.setSpeed(fl);
 ```
 
 The setDirection implementation is up to you. Usually, for a swerve drive, this will be some kind of PID control loop.
+
+
+**NOTE**: When you're done, don't forget to `free()` any `malloc()`'d pointers
