@@ -3,17 +3,7 @@ This is the wiki entry for how to install and use Pathfinder for an FRC C++ Proj
 # Downloading Pathfinder
 Go to the [releases page](https://github.com/JacisNonsense/Pathfinder/releases) and download the latest Pathfinder FRC C++ release (get the `.zip` file)
 
-Extract this zip archive somewhere memorable. It should contain the `include` and `lib` directories.
-
-# Including Pathfinder in your Project
-Including a third-party library in a C++ project is kinda convoluted, but here's how you do it. 
-
-Right click on your Eclipse Project and open the `Properties` window for you project. Under `C/C++ Build` in the sidebar, go to `Settings`.
-
-Under `Cross G++ Compiler`, open `Includes`. Add a new `Include Path` that points to the directory you chose to extract pathfinder to plus the 'include' directory (e.g. if you extracted it to `/Users/Robot/pathfinder`, you would point to `/Users/Robot/pathfinder/include`).
-
-Under `Cross G++ Linker`, open `Libraries`. Add a new `Library` called `pathfinder`. Under `Library Search Path`, add a new entry that points to the directory you chose to extract pathfinder to plus the 'lib' directory (e.g. if you extracted it to `/Users/Robot/pathfinder`, you would point to `/Users/Robot/pathfinder/lib`). 
-**MAKE SURE** that in `Cross G++ Linker > Libraries` that `pathfinder` is *above* `wpi`.
+Extract the Pathfinder zip to `~/wpilib/user/cpp`. This should include Pathfinder in your projcet.
 
 Pathfinder should now build in your C++ Binary for the RoboRIO.
 
