@@ -1,11 +1,7 @@
 This is the wiki entry for how to install and use Pathfinder for an FRC C++ Project.
 
 # Downloading Pathfinder
-Go to the [releases page](https://github.com/JacisNonsense/Pathfinder/releases) and download the latest Pathfinder FRC C++ release (get the `.zip` file)
-
-Extract the Pathfinder zip to `~/wpilib/user/cpp`. This should include Pathfinder in your projcet.
-
-Pathfinder should now build in your C++ Binary for the RoboRIO.
+See the README for more details: https://github.com/JacisNonsense/Pathfinder#part-of-the-first-robotics-competition
 
 # Using the Library
 Because Pathfinder is written in C and not C++, all of the functions that pathfinder provide are global and not namespaced. Thankfully, everything is prefixed with `pathfinder_`, so they shouldn't conflict with any existing functions (except for pathfinder's math functions and macros, like `d2r`, `r2d` and `PI`, `TAU`, `MIN` and `MAX`)
