@@ -1,7 +1,7 @@
 This is the wiki entry for how to install and use Pathfinder for an FRC Java Project. This guide covers both Toast and WPILib installation, however the actual code and examples are the same for both.  
 
 # Downloading Pathfinder
-Go to the [releases page](https://github.com/JacisNonsense/Pathfinder/releases) and download the latest Pathfinder Java release (get the `.jar` file)
+See the README for more information: https://github.com/JacisNonsense/Pathfinder#part-of-the-first-robotics-competition
 
 # Including Pathfinder in your Project
 ## WPILib
