@@ -77,7 +77,13 @@ double r = right.calculate(encoder_position_right);
 double gyro_heading = ... your gyro code here ...    // Assuming the gyro is giving a value in degrees
 double desired_heading = Pathfinder.r2d(left.getHeading());  // Should also be in degrees
 
+// This allows the angle difference to respect 'wrapping', where 360 and 0 are the same value
 double angleDifference = Pathfinder.boundHalfDegrees(desired_heading - gyro_heading);
+angleDifference = angleDifference % 360.0;
+if (Math.abs(angleDifference) > 180.0) {
+  angleDiff = (angleDifference > 0) ? angleDifference - 360 : angleDiff + 360;
+} 
+
 double turn = 0.8 * (-1.0/80.0) * angleDifference;
 
 setLeftMotors(l + turn);
