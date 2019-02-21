@@ -134,6 +134,12 @@ double desired_heading = r2d(leftFollower.heading);
 
 double angle_difference = desired_heading - gyro_heading;    // Make sure to bound this from -180 to 180, otherwise you will get super large values
 
+// This allows the angle distance to respect 'wrapping', where 360 and 0 are the same value.
+angle_difference = std::fmod(angle_difference, 360.0);
+if (std::abs(angle_difference) > 180.0) {
+  angle_difference = (angle_difference > 0) ? angle_difference - 360 : angle_difference + 360;
+} 
+
 double turn = 0.8 * (-1.0/80.0) * angle_difference;
 
 setLeftMotors(l + turn);
